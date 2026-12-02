@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Storefront & Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --success: #10b981;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav button {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-left: 0.5rem;
+        }
+
+        nav button.active, nav button:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            width: 100%;
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Glassmorphism Card */
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.2);
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-desc {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .product-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-box {
+            padding: 1rem;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            font-family: monospace;
+            font-size: 0.875rem;
+            color: #38bdf8;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 3rem auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">⚡ E-Commerce Storefront</div>
+        <nav>
+            <button onclick="switchTab('store')" class="active">Store</button>
+            <button onclick="switchTab('cart')">Cart (<span id="cart-count">0</span>)</button>
+            <button onclick="switchTab('auth')" id="auth-tab-btn">Login / Signup</button>
+            <button onclick="switchTab('api-status')">API Status</button>
+            <a href="/docs" target="_blank" style="text-decoration:none;"><button>API Docs ↗</button></a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Store Tab -->
+        <div id="tab-store" class="tab-content active">
+            <h2>Featured Products</h2>
+            <div id="product-list" class="grid">
+                <div class="card">Loading products from API...</div>
+            </div>
+        </div>
+
+        <!-- Cart Tab -->
+        <div id="tab-cart" class="tab-content">
+            <h2>Your Shopping Cart</h2>
+            <div id="cart-items" class="card">
+                <p style="color: var(--text-secondary);">Your cart is currently empty.</p>
+            </div>
+            <button class="btn" onclick="checkout()" id="checkout-btn" style="display:none;">Place Order</button>
+        </div>
+
+        <!-- Auth Tab -->
+        <div id="tab-auth" class="tab-content">
+            <div class="auth-container">
+                <div class="card">
+                    <div id="auth-status-msg" style="display: none; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.875rem;"></div>
+                    <form id="auth-form" onsubmit="handleAuth(event)">
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="auth-email" required placeholder="user@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="auth-password" required placeholder="••••••••">
+                        </div>
+                        <div class="form-group" id="name-group" style="display: none;">
+                            <label>Full Name</label>
+                            <input type="text" id="auth-name" placeholder="John Doe">
+                        </div>
+                        <button type="submit" class="btn" style="width: 100%; margin-bottom: 0.75rem;" id="auth-submit-btn">Login</button>
+                    </form>
+
+                    <!-- Quick Credentials Presets -->
+                    <div style="border-top: 1px solid var(--border-color); margin-top: 1rem; padding-top: 1rem;">
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.5rem; text-align: center; font-weight: 600;">QUICK TEST LOGINS</p>
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <button type="button" class="btn" style="flex: 1; background: #334155; font-size: 0.8rem; padding: 0.5rem;" onclick="fillCredentials('admin@tcs-ecommerce.com', 'Admin123!')">🛡️ Admin</button>
+                            <button type="button" class="btn" style="flex: 1; background: #334155; font-size: 0.8rem; padding: 0.5rem;" onclick="fillCredentials('customer@tcs-ecommerce.com', 'Customer123!')">👤 Customer</button>
+                        </div>
+                        <button type="button" class="btn" style="width: 100%; background: #475569; font-size: 0.85rem; padding: 0.5rem; margin-bottom: 0.5rem;" onclick="quickDemoLogin()">⚡ One-Click Guest Login</button>
+                        <button type="button" class="btn" id="logout-btn" style="width: 100%; background: #ef4444; display: none;" onclick="logoutUser()">Logout</button>
+                    </div>
+
+                    <p style="margin-top: 1rem; text-align: center; font-size: 0.875rem; color: var(--text-secondary);">
+                        <span id="auth-toggle-text">Don't have an account?</span>
+                        <a href="#" onclick="toggleAuthMode(event)" style="color: var(--accent); font-weight: 600;" id="auth-toggle-link">Sign up</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Status Tab -->
+        <div id="tab-api-status" class="tab-content">
+            <div class="card">
+                <h2>API Health Check & Diagnostics</h2>
+                <button class="btn" onclick="checkApiHealth()" style="margin-bottom: 1rem;">Refresh Status</button>
+                <div id="api-output" class="status-box">Click 'Refresh Status' to test backend connection...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/v1';
+        let cart = [];
+        let authToken = localStorage.getItem('token') || '';
+        let isSignup = false;
+
+        function showAuthMsg(msg, isError = true) {
+            const el = document.getElementById('auth-status-msg');
+            if (!el) return;
+            el.style.display = 'block';
+            el.style.backgroundColor = isError ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)';
+            el.style.border = `1px solid ${isError ? '#ef4444' : '#10b981'}`;
+            el.style.color = isError ? '#fca5a5' : '#6ee7b7';
+            el.innerText = msg;
+        }
+
+        function clearAuthMsg() {
+            const el = document.getElementById('auth-status-msg');
+            if (el) el.style.display = 'none';
+        }
+
+        function formatError(detail) {
+            if (typeof detail === 'string') return detail;
+            if (Array.isArray(detail)) {
+                return detail.map(e => e.msg || e.detail || JSON.stringify(e)).join('; ');
+            }
+            if (typeof detail === 'object' && detail !== null) {
+                return detail.msg || detail.detail || JSON.stringify(detail);
+            }
+            return 'An error occurred. Please check inputs.';
+        }
+
+        function fillCredentials(email, password) {
+            if (isSignup) {
+                isSignup = false;
+                document.getElementById('auth-title').innerText = 'Login to Account';
+                document.getElementById('name-group').style.display = 'none';
+                document.getElementById('auth-submit-btn').innerText = 'Login';
+                document.getElementById('auth-toggle-text').innerText = "Don't have an account?";
+                document.getElementById('auth-toggle-link').innerText = 'Sign up';
+            }
+            document.getElementById('auth-email').value = email;
+            document.getElementById('auth-password').value = password;
+            clearAuthMsg();
+            showAuthMsg(`Credentials populated for ${email}. Click Login!`, false);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            if (event && event.target && event.target.tagName === 'BUTTON') {
+                event.target.classList.add('active');
+            }
+
+            if (tabName === 'store') fetchProducts();
+            if (tabName === 'api-status') checkApiHealth();
+        }
+
+        function updateAuthUI() {
+            const btn = document.getElementById('auth-tab-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            if (authToken) {
+                btn.innerText = 'Account (Logged In)';
+                if (logoutBtn) logoutBtn.style.display = 'block';
+            } else {
+                btn.innerText = 'Login / Signup';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+            }
+        }
+
+        async function quickDemoLogin() {
+            clearAuthMsg();
+            const demoEmail = `guest_${Math.floor(Math.random() * 8999 + 1000)}@example.com`;
+            const demoPass = 'GuestPass123!';
+            
+            try {
+                showAuthMsg('Creating guest account...', false);
+                const signupPayload = { email: demoEmail, password: demoPass, full_name: 'Guest User' };
+                console.log('🚀 [SIGNUP REQUEST PAYLOAD]:', signupPayload);
+
+                const signupRes = await fetch(`${API_BASE}/auth/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(signupPayload)
+                });
+                const signupData = await signupRes.json();
+                console.log('📥 [SIGNUP RESPONSE]:', signupData);
+                
+                if (!signupRes.ok) {
+                    throw new Error(formatError(signupData.detail));
+                }
+
+                showAuthMsg('Logging in...', false);
+                const formData = new URLSearchParams();
+                formData.append('username', demoEmail);
+                formData.append('password', demoPass);
+                console.log('🚀 [LOGIN REQUEST PAYLOAD]:', Object.fromEntries(formData.entries()));
+
+                const loginRes = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+                const loginData = await loginRes.json();
+                console.log('📥 [LOGIN RESPONSE]:', loginData);
+
+                if (!loginRes.ok) throw new Error(formatError(loginData.detail));
+
+                authToken = loginData.access_token;
+                localStorage.setItem('token', authToken);
+                updateAuthUI();
+                showAuthMsg(`Logged in as ${demoEmail}!`, false);
+                setTimeout(() => switchTab('store'), 1000);
+            } catch (err) {
+                console.error('❌ [AUTH ERROR]:', err);
+                showAuthMsg(`Error: ${err.message}`, true);
+            }
+        }
+
+        function logoutUser() {
+            authToken = '';
+            localStorage.removeItem('token');
+            updateAuthUI();
+            showAuthMsg('Logged out successfully.', false);
+            console.log('🚪 User logged out.');
+        }
+
+        function toggleAuthMode(e) {
+            e.preventDefault();
+            clearAuthMsg();
+            isSignup = !isSignup;
+            document.getElementById('auth-title').innerText = isSignup ? 'Create Account' : 'Login to Account';
+            document.getElementById('name-group').style.display = isSignup ? 'block' : 'none';
+            document.getElementById('auth-submit-btn').innerText = isSignup ? 'Sign Up' : 'Login';
+            document.getElementById('auth-toggle-text').innerText = isSignup ? 'Already have an account?' : "Don't have an account?";
+            document.getElementById('auth-toggle-link').innerText = isSignup ? 'Login' : 'Sign up';
+        }
+
+        async function handleAuth(e) {
+            e.preventDefault();
+            clearAuthMsg();
+
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            let name = document.getElementById('auth-name').value.trim();
+
+            if (!email || !password) {
+                showAuthMsg('Please enter email and password.', true);
+                return;
+            }
+
+            try {
+                if (isSignup) {
+                    if (!name) name = email.split('@')[0];
+                    showAuthMsg('Creating account...', false);
+                    const signupPayload = { email, password, full_name: name };
+                    console.log('🚀 [SIGNUP REQUEST PAYLOAD]:', signupPayload);
+
+                    const res = await fetch(`${API_BASE}/auth/signup`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(signupPayload)
+                    });
+                    const data = await res.json();
+                    console.log('📥 [SIGNUP RESPONSE]:', data);
+
+                    if (!res.ok) throw new Error(formatError(data.detail));
+                    showAuthMsg('Account created successfully! Logging you in...', false);
+                }
+
+                showAuthMsg('Authenticating...', false);
+                const formData = new URLSearchParams();
+                formData.append('username', email);
+                formData.append('password', password);
+                console.log('🚀 [LOGIN REQUEST PAYLOAD]:', Object.fromEntries(formData.entries()));
+
+                const loginRes = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+                const loginData = await loginRes.json();
+                console.log('📥 [LOGIN RESPONSE]:', loginData);
+
+                if (!loginRes.ok) throw new Error(formatError(loginData.detail));
+
+                authToken = loginData.access_token;
+                localStorage.setItem('token', authToken);
+                updateAuthUI();
+                showAuthMsg('Successfully logged in!', false);
+                setTimeout(() => switchTab('store'), 1000);
+            } catch (err) {
+                console.error('❌ [AUTH ERROR]:', err);
+                showAuthMsg(`Error: ${err.message}`, true);
+            }
+        }
+
+        async function fetchProducts() {
+            const container = document.getElementById('product-list');
+            try {
+                const res = await fetch(`${API_BASE}/products/`);
+                if (!res.ok) throw new Error('Failed to fetch products');
+                const data = await res.json();
+                console.log('📦 [PRODUCTS LIST RESPONSE]:', data);
+                const products = data.items || data;
+
+                if (!products || products.length === 0) {
+                    container.innerHTML = `<div class="card"><p>No products found. Run seed script to add products.</p></div>`;
+                    return;
+                }
+
+                container.innerHTML = products.map(p => `
+                    <div class="product-card">
+                        <div>
+                            <span class="badge">Stock: ${p.stock_quantity ?? p.stock ?? 'In Stock'}</span>
+                            <div class="product-title">${p.title || p.name}</div>
+                            <div class="product-desc">${p.description || 'High quality item'}</div>
+                        </div>
+                        <div>
+                            <div class="product-price">$${(p.price || 0).toFixed(2)}</div>
+                            <button class="btn" style="width: 100%;" onclick="addToCart('${p.id}', '${p.title || p.name}', ${p.price})">Add to Cart</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('❌ [FETCH PRODUCTS ERROR]:', err);
+                container.innerHTML = `<div class="card"><p style="color:#ef4444;">Error: ${err.message}</p></div>`;
+            }
+        }
+
+        function addToCart(id, name, price) {
+            cart.push({ id, name, price });
+            document.getElementById('cart-count').innerText = cart.length;
+            renderCart();
+            console.log('🛒 [ADDED TO CART]:', { id, name, price, currentCart: cart });
+            alert(`Added "${name}" to cart!`);
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            if (cart.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-secondary);">Your cart is currently empty.</p>`;
+                checkoutBtn.style.display = 'none';
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            container.innerHTML = `
+                <ul style="list-style: none; margin-bottom: 1rem;">
+                    ${cart.map((item, idx) => `
+                        <li style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">
+                            <span>${item.name}</span>
+                            <span>$${item.price.toFixed(2)}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+                <div style="font-size: 1.1rem; font-weight: 700; text-align: right;">Total: $${total.toFixed(2)}</div>
+            `;
+            checkoutBtn.style.display = 'inline-block';
+        }
+
+        async function checkout() {
+            if (!authToken) {
+                alert('Please login first before placing an order!');
+                switchTab('auth');
+                return;
+            }
+
+            try {
+                const orderPayload = {
+                    items: cart.map(item => ({ product_id: item.id, quantity: 1 }))
+                };
+                console.log('🚀 [CHECKOUT REQUEST PAYLOAD]:', orderPayload);
+
+                const res = await fetch(`${API_BASE}/orders/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(orderPayload)
+                });
+                const data = await res.json();
+                console.log('📥 [CHECKOUT RESPONSE]:', data);
+
+                if (!res.ok) throw new Error(data.detail || 'Checkout failed');
+
+                alert('Order placed successfully!');
+                cart = [];
+                document.getElementById('cart-count').innerText = 0;
+                renderCart();
+            } catch (err) {
+                console.error('❌ [CHECKOUT ERROR]:', err);
+                alert(`Error: ${err.message}`);
+            }
+        }
+
+        async function checkApiHealth() {
+            const output = document.getElementById('api-output');
+            output.innerText = 'Ping health check endpoint...';
+            try {
+                const res = await fetch('/health');
+                const data = await res.json();
+                output.innerText = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.innerText = `Failed to connect to backend: ${err.message}`;
+            }
+        }
+
+        // Initialize UI
+        updateAuthUI();
+        fetchProducts();
+    </script>
+</body>
+</html>
